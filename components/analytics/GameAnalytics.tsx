@@ -71,7 +71,7 @@ export function GameAnalytics({ games, view, scopeLabel }: { games: AnalyticsGam
             : `Only events recorded during ${VIEW_LABEL[view]}. N/A = not recorded in this situation.`}{" "}
           Player-recorded goals can differ from final scores when a goal wasn&apos;t logged to a player line (e.g. 4-on-4 or shorthanded).
         </p>
-        <SituationStats totals={totals} view={view} groups={["scoring", "faceoffs", "defense", "transition", "goaltending"]} titlePrefix="Team" />
+        <SituationStats totals={totals} view={view} groups={["scoring", "faceoffs", "defense", "goaltending"]} titlePrefix="Team" />
       </div>
 
       {/* Faceoffs */}

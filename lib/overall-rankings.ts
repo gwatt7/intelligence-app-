@@ -52,21 +52,15 @@ type Weights = Record<string, number>;
 /** Skater weights by position. Each set sums to 1. */
 export const SKATER_WEIGHTS: Record<"FORWARD" | "DEFENSE", Weights> = {
   FORWARD: {
-    production: 0.24,
-    generation: 0.14,
-    entries: 0.13,
-    exits: 0.11,
-    possession: 0.16,
-    defense: 0.13,
-    faceoffs: 0.09,
+    production: 0.4,
+    generation: 0.23,
+    defense: 0.22,
+    faceoffs: 0.15,
   },
   DEFENSE: {
-    production: 0.17,
-    generation: 0.11,
-    entries: 0.11,
-    exits: 0.17,
-    possession: 0.19,
-    defense: 0.25,
+    production: 0.32,
+    generation: 0.21,
+    defense: 0.47,
   },
 };
 
@@ -96,7 +90,7 @@ interface CategoryDef {
   /** Human-readable underlying stats. */
   detail: (t: StatTotals, games: number) => string;
   format: (v: number) => string;
-  /** True when a smaller value is better (e.g. giveaways). */
+  /** True when a smaller value is better (e.g. goals against). */
   lowerIsBetter?: boolean;
   /** Shown when the player has games but this category can't be scored. */
   missing: string;
@@ -106,7 +100,7 @@ const per = (n: number) => n.toFixed(2);
 const pctText = (v: number) => `${(v * 100).toFixed(1)}%`;
 const has = (...vals: (number | null)[]) => vals.every((v) => v !== null);
 const n = (v: number | null) => (v === null ? "not recorded" : String(v));
-/** "12 blocks · 4 hits" — only the stats that were recorded. */
+/** "12 shot attempts · 4 shots" — only the stats that were recorded. */
 const recorded = (parts: [number | null, string][]) =>
   parts.filter(([v]) => v !== null).map(([v, label]) => `${v} ${label}`).join(" · ");
 
@@ -137,55 +131,14 @@ export const SKATER_CATEGORIES: CategoryDef[] = [
     format: (v) => `${per(v)} /game`,
   },
   {
-    key: "entries",
-    missing: "No zone entries recorded",
-    label: "Zone Entries",
-    why: "Successful entries carry the puck into the offensive zone; unsuccessful ones count against the percentage.",
-    measure: "Successful ÷ attempted zone entries",
-    raw: (t) => (has(t.zoneEntries, t.successfulZoneEntries) && t.zoneEntries! > 0
-      ? { num: t.successfulZoneEntries!, den: t.zoneEntries! }
-      : null),
-    shrink: { k: 10 },
-    detail: (t) => `${n(t.successfulZoneEntries)} of ${n(t.zoneEntries)} successful`,
-    format: pctText,
-  },
-  {
-    key: "exits",
-    missing: "No zone exits recorded",
-    label: "Zone Exits",
-    why: "Clean exits get the team out of its own zone; failed exits count against the percentage.",
-    measure: "Successful ÷ attempted zone exits",
-    raw: (t) => (has(t.zoneExits, t.successfulZoneExits) && t.zoneExits! > 0
-      ? { num: t.successfulZoneExits!, den: t.zoneExits! }
-      : null),
-    shrink: { k: 10 },
-    detail: (t) => `${n(t.successfulZoneExits)} of ${n(t.zoneExits)} successful`,
-    format: pctText,
-  },
-  {
-    key: "possession",
-    missing: "Not recorded in this period",
-    label: "Puck Management",
-    why: "Giveaways hand the puck to the opponent, so fewer per game scores higher. (Winning the puck back is counted through Disruptions in Defensive & Physical, so it isn't counted twice here.)",
-    measure: "Giveaways per game (fewer is better)",
-    raw: (t, g) => (t.giveaways !== null && g > 0 ? { num: t.giveaways, den: g } : null),
-    shrink: { k: 2 },
-    lowerIsBetter: true,
-    detail: (t, g) => `${n(t.giveaways)} giveaways in ${g} GP`,
-    format: (v) => `${per(v)} /game`,
-  },
-  {
     key: "defense",
     missing: "Not recorded in this period",
-    label: "Defensive & Physical",
-    why: "Disruptions, blocked shots and hits capture defensive work that doesn't show up on the scoresheet.",
-    measure: "(Disruptions + blocks + hits) per game",
-    raw: (t, g) => {
-      if (g <= 0 || (t.disruptions === null && t.blocks === null && t.hits === null)) return null;
-      return { num: (t.disruptions ?? 0) + (t.blocks ?? 0) + (t.hits ?? 0), den: g };
-    },
+    label: "Shot Blocking",
+    why: "Blocked shots capture defensive work that doesn't show up on the scoresheet.",
+    measure: "Blocks per game",
+    raw: (t, g) => (t.blocks !== null && g > 0 ? { num: t.blocks, den: g } : null),
     shrink: { k: 2 },
-    detail: (t, g) => `${recorded([[t.disruptions, "disruptions"], [t.blocks, "blocks"], [t.hits, "hits"]])} in ${g} GP`,
+    detail: (t, g) => `${n(t.blocks)} blocks in ${g} GP`,
     format: (v) => `${per(v)} /game`,
   },
   {
@@ -325,9 +278,7 @@ function markUntracked(samples: PlayerSample[], keys: StatKey[]): { samples: Pla
 }
 
 const SKATER_KEYS: StatKey[] = [
-  "goals", "assists", "shots", "shotAttempts", "zoneEntries",
-  "successfulZoneEntries", "zoneExits", "successfulZoneExits", "giveaways", "disruptions",
-  "blocks", "hits", "faceoffsWon", "faceoffsLost",
+  "goals", "assists", "shots", "shotAttempts", "blocks", "faceoffsWon", "faceoffsLost",
 ];
 const GOALIE_KEYS: StatKey[] = ["saves", "shotsAgainst", "goalsAgainst", "kills"];
 

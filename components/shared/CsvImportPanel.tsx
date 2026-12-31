@@ -7,18 +7,11 @@ import { Badge } from "@/components/ui/Badge";
 
 const EXPECTED_COLUMNS = [
   "jerseyNumber",
-  "zoneEntries",
-  "successfulZoneEntries",
-  "zoneExits",
-  "successfulZoneExits",
   "goals",
   "assists",
   "shots",
   "shotAttempts",
-  "disruptions",
-  "hits",
   "blocks",
-  "giveaways",
   "faceoffsWon",
   "faceoffsLost",
   "shotsAgainst",

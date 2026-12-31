@@ -24,4 +24,4 @@ export const MIN_WEEKLY_ENTRIES_FOR_RANKING = 2;
  * Performance Index v2). Stored on every archived week so old rankings stay
  * self-describing even after the formula evolves.
  */
-export const WEEKLY_SCORING_VERSION = "performance-index-v1";
+export const WEEKLY_SCORING_VERSION = "performance-index-v2";

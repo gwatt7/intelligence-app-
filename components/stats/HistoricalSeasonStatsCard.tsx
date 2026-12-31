@@ -127,19 +127,16 @@ export function HistoricalSeasonStatsCard({
             </dl>
           </div>
           <div>
-            <p className="text-xs font-medium uppercase tracking-wide text-muted mb-2">Possession &amp; Transition</p>
+            <p className="text-xs font-medium uppercase tracking-wide text-muted mb-2">Possession</p>
             <dl className="grid grid-cols-2 sm:grid-cols-4 gap-4">
               <StatRow label="Puck Touches" value={fmtNum(stat.puckTouches)} />
               <StatRow label="Accurate Pass %" value={fmtPct(stat.accuratePassPct)} />
-              <StatRow label="Zone Entries" value={fmtNum(stat.zoneEntries)} />
               <StatRow label="Breakouts" value={fmtNum(stat.breakouts)} />
             </dl>
           </div>
           <div>
             <p className="text-xs font-medium uppercase tracking-wide text-muted mb-2">Defense</p>
             <dl className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-              <StatRow label="Giveaways" value={fmtNum(stat.giveaways)} />
-              <StatRow label="Hits" value={fmtNum(stat.hits)} />
               <StatRow label="Blocks" value={fmtNum(stat.blocks)} />
             </dl>
           </div>

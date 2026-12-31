@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/db";
-import { sumTrackedStatLines, trackedZoneEntryPct, trackedZoneExitPct } from "@/lib/stats";
+import { sumTrackedStatLines } from "@/lib/stats";
 import {
   getSeasonStatEntriesByPlayer,
   performanceIndexForEntries,
@@ -15,7 +15,7 @@ export interface RankedPlayer {
   photoUrl: string | null;
 }
 
-/** Simple, explainable Version 1 rankings — no weighting or scoring model beyond what's already visible on the Player profile. Only players with at least one logged official game are eligible, so an unranked player never wins a category by default (e.g. zero giveaways from having no data at all). */
+/** Simple, explainable Version 1 rankings — no weighting or scoring model beyond what's already visible on the Player profile. Only players with at least one logged official game are eligible, so an unranked player never wins a category by default (e.g. from having no data at all). */
 export async function buildRankings(seasonId: string) {
   const players = await prisma.player.findMany({ where: { seasonId } });
   const entriesByPlayer = await getSeasonStatEntriesByPlayer(seasonId);
@@ -38,10 +38,7 @@ export async function buildRankings(seasonId: string) {
   }
 
   // sumTrackedStatLines (not sumStatLines) so a "Did Not Track"-flagged
-  // field never counts as 0 toward a counting-stat ranking. The two
-  // percentage rankings below use trackedZoneEntryPct/trackedZoneExitPct
-  // directly on each player's entries instead, since a percentage can't
-  // just reuse this flat sum — see lib/stats.ts's trackedRatio for why.
+  // field never counts as 0 toward a counting-stat ranking.
   const totalsByPlayer = new Map(
     withData.map((p) => [p.id, sumTrackedStatLines(entriesByPlayer.get(p.id) ?? []).sums])
   );
@@ -49,9 +46,6 @@ export async function buildRankings(seasonId: string) {
   return {
     topPerformanceIndex: rank((p) => performanceIndexForEntries(entriesByPlayer.get(p.id) ?? [], p.position)?.score ?? null),
     mostImproved: rank((p) => recentTrendForEntries(entriesByPlayer.get(p.id) ?? [], p.position)),
-    bestZoneEntryPct: rank((p) => trackedZoneEntryPct(entriesByPlayer.get(p.id) ?? [])),
-    bestZoneExitPct: rank((p) => trackedZoneExitPct(entriesByPlayer.get(p.id) ?? [])),
-    lowestGiveaways: rank((p) => totalsByPlayer.get(p.id)!.giveaways, false),
     mostShotAttempts: rank((p) => totalsByPlayer.get(p.id)!.shotAttempts),
     // Skaters only — goalies are never ranked by Plus/Minus (see item 5 of
     // the Plus/Minus feature request).

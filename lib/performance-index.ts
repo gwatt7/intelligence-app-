@@ -5,15 +5,12 @@
 // scaled 0-100. Weights live in one place below so future versions can
 // re-tune (or expose per-team configuration) without touching call sites.
 
-import { RawStatLine, zoneEntryPct, zoneExitPct, points, savePct } from "./stats";
+import { RawStatLine, points, savePct } from "./stats";
 
 export const SKATER_WEIGHTS = {
-  zoneEntryPct: 0.2,
-  zoneExitPct: 0.2,
-  pointsPerGame: 0.2,
-  shotAttemptsPerGame: 0.15,
-  disruptionGiveawayPerGame: 0.15,
-  physicalPerGame: 0.1,
+  pointsPerGame: 0.45,
+  shotAttemptsPerGame: 0.33,
+  blocksPerGame: 0.22,
 } as const;
 
 export const GOALIE_WEIGHTS = {
@@ -41,16 +38,11 @@ export function calculateSkaterPerformanceIndex(
 ): PerformanceIndexBreakdown {
   const games = Math.max(gamesPlayed, 1);
 
-  const entryPct = zoneEntryPct(totals) ?? 0;
-  const exitPct = zoneExitPct(totals) ?? 0;
   const ptsPerGame = points(totals) / games;
   const shotAttemptsPerGame = totals.shotAttempts / games;
-  const disruptionGiveawayPerGame = (totals.disruptions - totals.giveaways) / games;
-  const physicalPerGame = (totals.hits + totals.blocks) / games;
+  const blocksPerGame = totals.blocks / games;
 
   const components = [
-    { label: "Zone Entry %", weight: SKATER_WEIGHTS.zoneEntryPct, scaledValue: clamp(entryPct) },
-    { label: "Zone Exit %", weight: SKATER_WEIGHTS.zoneExitPct, scaledValue: clamp(exitPct) },
     {
       label: "Points / Game",
       weight: SKATER_WEIGHTS.pointsPerGame,
@@ -65,14 +57,9 @@ export function calculateSkaterPerformanceIndex(
       scaledValue: scaleRate(shotAttemptsPerGame, 10),
     },
     {
-      label: "Disruption − Giveaway / Game",
-      weight: SKATER_WEIGHTS.disruptionGiveawayPerGame,
-      scaledValue: scaleRate(disruptionGiveawayPerGame + 3, 6), // shift so 0 net sits mid-scale
-    },
-    {
-      label: "Physical Play / Game",
-      weight: SKATER_WEIGHTS.physicalPerGame,
-      scaledValue: scaleRate(physicalPerGame, 4), // 4 hits+blocks/game -> full score
+      label: "Blocks / Game",
+      weight: SKATER_WEIGHTS.blocksPerGame,
+      scaledValue: scaleRate(blocksPerGame, 2), // 2 blocks/game -> full score
     },
   ].map((c) => ({ ...c, contribution: c.weight * c.scaledValue }));
 

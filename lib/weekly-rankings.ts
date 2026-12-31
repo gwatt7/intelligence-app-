@@ -3,7 +3,7 @@
 // Reuses the existing Performance Index (lib/performance-index.ts) as the
 // scoring system rather than inventing a new one: it's already a weighted,
 // 0-100 composite covering the full stat profile per position, with
-// positive stats contributing positively and negative stats (giveaways)
+// positive stats contributing positively and negative stats
 // pulling the score down. This module's job is purely to window that score
 // by calendar week, rank players against each other, and persist a frozen
 // historical record once a week has ended.
@@ -22,7 +22,7 @@
 import { prisma } from "@/lib/db";
 import { getSeasonStatEntriesByPlayer, type StatEntry } from "@/lib/player-analytics";
 import { calculatePerformanceIndex, type PerformanceIndexBreakdown } from "@/lib/performance-index";
-import { sumTrackedStatLines, zoneEntryPct, zoneExitPct, points, savePct, type RawStatLine } from "@/lib/stats";
+import { sumTrackedStatLines, points, savePct, type RawStatLine } from "@/lib/stats";
 import { WEEKLY_RANKING_TIMEZONE, MIN_WEEKLY_ENTRIES_FOR_RANKING, WEEKLY_SCORING_VERSION } from "@/lib/weekly-rankings-config";
 import { getWeekBounds as getCalendarWeekBounds, nextWeekStart, weekNumberFor as calendarWeekNumberFor } from "@/lib/calendar-week";
 import { Prisma } from "@/app/generated/prisma/client";
@@ -85,22 +85,12 @@ function weekNumberFor(weekStart: Date, seasonFirstWeekStart: Date, timeZone: st
 
 function describeComponent(label: string, totals: RawStatLine): string | null {
   switch (label) {
-    case "Zone Entry %": {
-      const pct = zoneEntryPct(totals);
-      return pct === null ? null : `${pct.toFixed(0)}% zone entries (${totals.successfulZoneEntries}/${totals.zoneEntries})`;
-    }
-    case "Zone Exit %": {
-      const pct = zoneExitPct(totals);
-      return pct === null ? null : `${pct.toFixed(0)}% zone exits (${totals.successfulZoneExits}/${totals.zoneExits})`;
-    }
     case "Points / Game":
       return `${points(totals)} points (${totals.goals}G, ${totals.assists}A)`;
     case "Shot Attempts / Game":
       return `${totals.shotAttempts} shot attempts`;
-    case "Disruption − Giveaway / Game":
-      return `${totals.disruptions} disruptions, ${totals.giveaways} giveaways`;
-    case "Physical Play / Game":
-      return `${totals.hits} hits, ${totals.blocks} blocks`;
+    case "Blocks / Game":
+      return `${totals.blocks} blocks`;
     case "Save %": {
       const pct = savePct(totals);
       return pct === null ? null : `${pct.toFixed(1)}% save pct (${totals.saves}/${totals.shotsAgainst})`;

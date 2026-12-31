@@ -162,7 +162,7 @@ export function miniGameWeeklyTrend(entries: MiniGameStatEntry[], now = new Date
 // never surface a defenseman's or goalie's real improvement, since they
 // often have 0 points most games; counting every tracked stat's direction
 // of change lets a goalie's save/goals-against swing, or a defenseman's
-// hits/disruptions swing, count the same as a forward's scoring swing.
+// blocked-shot swing, count the same as a forward's scoring swing.
 // Purely Mini Game data; players with fewer than 2 Mini Games logged aren't
 // ranked (nothing to compare yet) — never a fabricated progression.
 
@@ -172,10 +172,6 @@ const POSITIVE_WHEN_UP: { key: keyof RawStatLine; label: string }[] = [
   { key: "assists", label: "Assists" },
   { key: "shots", label: "Shots" },
   { key: "shotAttempts", label: "Shot Attempts" },
-  { key: "successfulZoneEntries", label: "Successful Zone Entries" },
-  { key: "successfulZoneExits", label: "Successful Zone Exits" },
-  { key: "disruptions", label: "Disruptions" },
-  { key: "hits", label: "Hits" },
   { key: "blocks", label: "Blocks" },
   { key: "faceoffsWon", label: "Faceoffs Won" },
   { key: "saves", label: "Saves" },
@@ -187,7 +183,6 @@ const POSITIVE_WHEN_UP: { key: keyof RawStatLine; label: string }[] = [
  * better) — this is what lets goaltending be interpreted correctly: fewer
  * goals against is a goaltending improvement, not a decline. */
 const POSITIVE_WHEN_DOWN: { key: keyof RawStatLine; label: string }[] = [
-  { key: "giveaways", label: "Giveaways" },
   { key: "goalsAgainst", label: "Goals Against" },
   { key: "losses", label: "Losses" },
 ];

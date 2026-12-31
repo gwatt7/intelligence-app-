@@ -4,8 +4,8 @@ import type { $Enums } from "@/app/generated/prisma/client";
 export const METRIC_TO_STAT_KEY: Record<$Enums.ObjectiveMetric, string> = {
   GIVEAWAYS: "giveaways",
   TAKEAWAYS: "takeaways",
-  ZONE_ENTRY_PCT: "zoneEntryPct",
-  ZONE_EXIT_PCT: "zoneExitPct",
+  ZONE_ENTRY_PCT: "zoneEntryPct", // no longer computed
+  ZONE_EXIT_PCT: "zoneExitPct", // no longer computed
   SCORING_CHANCES: "scoringChances",
   SHOT_ATTEMPTS: "shotAttempts",
   GOALS: "goals",
@@ -29,8 +29,14 @@ export const METRIC_LABEL: Record<$Enums.ObjectiveMetric, string> = {
   DISRUPTIONS: "Disruptions",
 };
 
+/** No longer entered for games; see ObjectivesEditor. */
+export const RETIRED_METRICS: string[] = ["TAKEAWAYS", "GIVEAWAYS", "ZONE_ENTRY_PCT", "ZONE_EXIT_PCT", "HITS", "DISRUPTIONS"];
+
 export function actualValueForMetric(metric: $Enums.ObjectiveMetric, teamTotals: RawStatLine): number | null {
-  return getStatValue(teamTotals, METRIC_TO_STAT_KEY[metric]);
+  const value = getStatValue(teamTotals, METRIC_TO_STAT_KEY[metric]);
+  // A retired stat still evaluates on games that recorded it, but a 0 means it
+  // was never entered, not that the team achieved zero.
+  return RETIRED_METRICS.includes(metric) && !value ? null : value;
 }
 
 /**
