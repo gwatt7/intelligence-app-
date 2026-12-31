@@ -10,7 +10,7 @@ import { getCurrentWeekRankings } from "@/lib/weekly-rankings";
 import { getGameStatContributions, getSeasonStatEntriesByPlayer, getSeasonPlusMinusByPlayer } from "@/lib/player-analytics";
 import { getSeasonAllSituationScoringByPlayer } from "@/lib/game-situations-server";
 import { DEFAULT_WEEK_TIMEZONE } from "@/lib/calendar-week";
-import { formatChange, formatPct, getStatValue, pct, sumStatLines, zoneEntryPct, zoneExitPct } from "@/lib/stats";
+import { formatChange, formatPct, getStatValue, pct, sumStatLines } from "@/lib/stats";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ButtonLink } from "@/components/ui/Button";
@@ -42,7 +42,7 @@ import { NextMiniGameCard } from "@/components/dashboard/NextMiniGameCard";
 import { QuickAccessCard } from "@/components/dashboard/QuickAccessCard";
 import { WeeklyPerformanceSection } from "@/components/dashboard/WeeklyPerformanceSection";
 
-const TREND_KEYS = ["shots", "shotAttempts", "goals", "disruptions", "blocks", "hits"] as const;
+const TREND_KEYS = ["shots", "shotAttempts", "goals", "blocks"] as const;
 
 export default async function DashboardPage() {
   const season = await getCurrentSeason();
@@ -74,24 +74,11 @@ export default async function DashboardPage() {
 
   const teamEntries = await getTeamStatEntries(season.id);
   const last5 = teamEntries.slice(-5);
-  const entryTrend = change(metricValue(last5, "zoneEntryPct", true), metricValue(teamEntries, "zoneEntryPct", true));
-  const exitTrend = change(metricValue(last5, "zoneExitPct", true), metricValue(teamEntries, "zoneExitPct", true));
-  const teamTrend =
-    entryTrend !== null && exitTrend !== null ? (entryTrend + exitTrend) / 2 : entryTrend ?? exitTrend;
+  const teamTrend = change(metricValue(last5, "shotAttempts", false), metricValue(teamEntries, "shotAttempts", false));
 
-  // Real per-game series (zone entry/exit % averaged per game) for the Team
-  // Trend sparkline — the same last-5-games window as teamTrend above, just
-  // plotted point-by-point instead of collapsed to one delta.
-  const teamTrendSeries = last5
-    .map((e) => {
-      const entryPct = zoneEntryPct(e.stat);
-      const exitPct = zoneExitPct(e.stat);
-      if (entryPct === null && exitPct === null) return null;
-      if (entryPct === null) return exitPct;
-      if (exitPct === null) return entryPct;
-      return (entryPct + exitPct) / 2;
-    })
-    .filter((v): v is number => v !== null);
+  // Shot attempts per game over the same last-5-games window, for the Team
+  // Trend sparkline.
+  const teamTrendSeries = last5.map((e) => e.stat.shotAttempts);
 
   const rankings = await buildRankings(season.id);
   const weeklyRankings = await getCurrentWeekRankings(season.id);
@@ -255,7 +242,7 @@ export default async function DashboardPage() {
               <div className="flex items-end justify-between gap-3">
                 <div>
                   <p className="text-[36px] font-bold leading-none tracking-[-0.01em] text-[#0d1116]">{teamTrend !== null ? formatChange(teamTrend) : "–"}</p>
-                  <p className="mt-[9px] text-[12.5px] leading-[16px] text-[#2f2700]">vs. last 5 games</p>
+                  <p className="mt-[9px] text-[12.5px] leading-[16px] text-[#2f2700]">Shot attempts, last 5 games vs. season</p>
                 </div>
                 {teamTrendSeries.length > 1 && (
                   <div className="mb-[6px]">

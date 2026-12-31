@@ -51,13 +51,6 @@ export const COUNT_KEYS = [
   "faceoffsLost",
   "blocks",
   "clears",
-  "hits",
-  "disruptions",
-  "giveaways",
-  "zoneEntries",
-  "successfulZoneEntries",
-  "zoneExits",
-  "successfulZoneExits",
   "shotsAgainst",
   "saves",
   "goalsAgainst",
@@ -69,8 +62,7 @@ export type Counts = Record<CountKey, number>;
 /** Which situations record each stat. */
 export const TRACKED: Record<GameSituation, ReadonlySet<CountKey>> = {
   EVEN: new Set<CountKey>([
-    "goals", "assists", "shots", "shotAttempts", "faceoffsWon", "faceoffsLost", "blocks", "hits", "disruptions", "giveaways",
-    "zoneEntries", "successfulZoneEntries", "zoneExits", "successfulZoneExits",
+    "goals", "assists", "shots", "shotAttempts", "faceoffsWon", "faceoffsLost", "blocks",
     "shotsAgainst", "saves", "goalsAgainst", "timeOnIceSeconds",
   ]),
   POWER_PLAY: new Set<CountKey>(["goals", "assists", "shots", "shotAttempts", "faceoffsWon", "faceoffsLost", "timeOnIceSeconds"]),
@@ -132,8 +124,6 @@ export const faceoffPct = (t: SituationTotals, v: SituationView) => ratio(t, v, 
 export const shotConversion = (t: SituationTotals, v: SituationView) => ratio(t, v, "goals", "shots");
 /** Shots on goal ÷ shot attempts. */
 export const shotAccuracy = (t: SituationTotals, v: SituationView) => ratio(t, v, "shots", "shotAttempts");
-export const zoneEntryRate = (t: SituationTotals, v: SituationView) => ratio(t, v, "successfulZoneEntries", "zoneEntries");
-export const zoneExitRate = (t: SituationTotals, v: SituationView) => ratio(t, v, "successfulZoneExits", "zoneExits");
 export const savePercentage = (t: SituationTotals, v: SituationView) => ratio(t, v, "saves", "shotsAgainst");
 
 /** "5v5 + PP" — which situations a value includes. */

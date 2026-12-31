@@ -9,7 +9,7 @@ import {
 } from "@/lib/player-analytics";
 import { getPlayerSituationTotals } from "@/lib/game-situations-server";
 import { count as situationCount } from "@/lib/game-situations";
-import { sumTrackedStatLines, trackedZoneEntryPct, trackedZoneExitPct, formatPct, formatChange, formatPlusMinus } from "@/lib/stats";
+import { sumTrackedStatLines, formatPct, formatChange, formatPlusMinus } from "@/lib/stats";
 import { formatIceTime } from "@/lib/situation-stats";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -26,13 +26,8 @@ async function buildPlayerSummary(playerId: string) {
   const { sums, trackedGames } = sumTrackedStatLines(entries);
   const trackedOrNull = (k: keyof typeof sums) => (trackedGames[k] > 0 ? sums[k] : null);
   const totals = {
-    zoneEntryPct: trackedZoneEntryPct(entries),
-    zoneExitPct: trackedZoneExitPct(entries),
     shotAttempts: trackedOrNull("shotAttempts"),
     shots: trackedOrNull("shots"),
-    giveaways: trackedOrNull("giveaways"),
-    disruptions: trackedOrNull("disruptions"),
-    hits: trackedOrNull("hits"),
     blocks: trackedOrNull("blocks"),
   };
   const index = performanceIndexForEntries(entries, player.position);
@@ -59,17 +54,12 @@ type Row = {
 const ROWS: Row[] = [
   { label: "Performance Index", format: (s) => s.index?.score ?? null },
   { label: "Recent Trend (%)", format: (s) => s.trend },
-  { label: "Zone Entry %", format: (s) => s.totals.zoneEntryPct, isPct: true },
-  { label: "Zone Exit %", format: (s) => s.totals.zoneExitPct, isPct: true },
   { label: "Shot Attempts", format: (s) => s.totals.shotAttempts },
   // 5-on-5 + Power Play + Penalty Kill combined — see allSituationGoals/
   // allSituationAssists in buildPlayerSummary above.
   { label: "Points", format: (s) => s.allSituationGoals + s.allSituationAssists },
   { label: "Shots", format: (s) => s.totals.shots },
   { label: "Goals", format: (s) => s.allSituationGoals },
-  { label: "Giveaways", format: (s) => s.totals.giveaways, lowerIsBetter: true },
-  { label: "Disruptions", format: (s) => s.totals.disruptions },
-  { label: "Hits", format: (s) => s.totals.hits },
   { label: "Blocks", format: (s) => s.totals.blocks },
   { label: "Total TOI", format: (s) => s.toi.seasonTotalSeconds, isTime: true },
   { label: "Avg TOI / Game", format: (s) => s.toi.averagePerGameSeconds, isTime: true },

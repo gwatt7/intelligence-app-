@@ -10,8 +10,6 @@ import {
   shotConversion,
   sourcesLabel,
   VIEW_LABEL,
-  zoneEntryRate,
-  zoneExitRate,
   type CountKey,
   type SituationTotals,
   type SituationView,
@@ -48,20 +46,6 @@ export const STAT_GROUPS = {
     items: [
       { label: "Blocks", get: c("blocks") },
       { label: "Clears", get: c("clears") },
-      { label: "Hits", get: c("hits") },
-      { label: "Disruptions", get: c("disruptions") },
-      { label: "Giveaways", get: c("giveaways") },
-    ],
-  },
-  transition: {
-    title: "Transition",
-    items: [
-      { label: "Zone Entries", get: c("zoneEntries") },
-      { label: "Successful Entries", get: c("successfulZoneEntries") },
-      { label: "Zone Entry %", get: zoneEntryRate, kind: "pct" },
-      { label: "Zone Exits", get: c("zoneExits") },
-      { label: "Successful Exits", get: c("successfulZoneExits") },
-      { label: "Zone Exit %", get: zoneExitRate, kind: "pct" },
     ],
   },
   goaltending: {

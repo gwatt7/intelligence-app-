@@ -2,13 +2,12 @@
 
 import { Field, Input, Select } from "@/components/forms/Field";
 import { Button } from "@/components/ui/Button";
-import { METRIC_LABEL } from "@/lib/objectives";
+import { METRIC_LABEL, RETIRED_METRICS } from "@/lib/objectives";
 import type { ObjectiveDraft } from "@/lib/actions/war-room";
 
+// Stats that are no longer tracked can't be picked for new objectives. An
+// objective already linked to one keeps showing it.
 const METRICS = Object.keys(METRIC_LABEL) as (keyof typeof METRIC_LABEL)[];
-// Takeaways is no longer tracked (Disruptions covers it), so it can't be picked
-// for new objectives. An objective already linked to it keeps showing it.
-const RETIRED_METRICS: string[] = ["TAKEAWAYS"];
 
 export function ObjectivesEditor({
   objectives,
@@ -38,7 +37,7 @@ export function ObjectivesEditor({
               id={`obj-text-${i}`}
               value={o.text}
               onChange={(e) => update(i, { text: e.target.value })}
-              placeholder="e.g. Keep giveaways below 8"
+              placeholder="e.g. Block at least 10 shots"
             />
           </Field>
           <Field label="Linked Stat (optional)" htmlFor={`obj-metric-${i}`} className="sm:col-span-3">

@@ -53,10 +53,10 @@ export default async function WarRoomDetailPage({ params }: { params: Promise<{ 
   const teamEntries = await getTeamStatEntries(game.seasonId);
   const last5 = teamEntries.slice(-5);
   const ourTeamMetrics = [
-    { key: "zoneEntryPct", label: "Zone Entry %", isPct: true },
-    { key: "zoneExitPct", label: "Zone Exit %", isPct: true },
-    { key: "giveaways", label: "Giveaways", isPct: false },
     { key: "shotAttempts", label: "Shot Attempts", isPct: false },
+    { key: "shots", label: "Shots", isPct: false },
+    { key: "goals", label: "Goals", isPct: false },
+    { key: "blocks", label: "Blocks", isPct: false },
   ];
 
   return (

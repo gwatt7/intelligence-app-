@@ -30,13 +30,6 @@ type RawStatLine = {
 
 type FieldDef = { key: keyof RawStatLine; label: string };
 
-const TRANSITION_FIELDS: FieldDef[] = [
-  { key: "zoneEntries", label: "Zone Entries" },
-  { key: "successfulZoneEntries", label: "Successful Zone Entries" },
-  { key: "zoneExits", label: "Zone Exits" },
-  { key: "successfulZoneExits", label: "Successful Zone Exits" },
-];
-
 const OFFENSE_FIELDS: FieldDef[] = [
   { key: "goals", label: "Goals" },
   { key: "assists", label: "Assists" },
@@ -45,10 +38,7 @@ const OFFENSE_FIELDS: FieldDef[] = [
 ];
 
 const DEFENSE_FIELDS: FieldDef[] = [
-  { key: "disruptions", label: "Disruptions" },
-  { key: "hits", label: "Hits" },
   { key: "blocks", label: "Blocks" },
-  { key: "giveaways", label: "Giveaways" },
 ];
 
 // Forwards only — Faceoff % (Won ÷ (Won + Lost) × 100) is always computed
@@ -74,7 +64,6 @@ const GOALIE_FIELDS: FieldDef[] = [
 // are excluded (see lib/stats.ts's NOT_TRACKED_TOGGLE_FIELDS, the single
 // source of truth the server action reads the same list from).
 const NOT_TRACKABLE: ReadonlySet<string> = new Set([
-  ...TRANSITION_FIELDS.map((f) => f.key),
   "shots",
   "shotAttempts",
   ...DEFENSE_FIELDS.map((f) => f.key),
@@ -113,7 +102,7 @@ function TrackableInput({ fieldKey, defaultValue, initiallyUntracked }: { fieldK
 /**
  * One stat group — either the normal visible inputs, or (when `visible` is
  * false) the same fields as hidden inputs carrying their existing value
- * unchanged. A goalie's form never shows Offense/Defense/Transition/
+ * unchanged. A goalie's form never shows Offense/Defense/
  * Faceoffs, but the save still submits those keys at whatever they already
  * were (almost always 0) rather than omitting them — omitting them would
  * let statLineSchema's per-field default silently zero out any existing
@@ -194,7 +183,7 @@ export function StatLineFields({
   /** Which fields are currently flagged Did Not Track, so reopening a game keeps them checked. */
   untrackedFields?: readonly string[];
 }) {
-  // Transition/Offense/Defense are skater categories — a goalie's stat
+  // Offense/Defense are skater categories — a goalie's stat
   // line is Goaltending only, per the app's position-based stat rules.
   const isSkater = !isGoalie;
   const untrackedSet = new Set(untrackedFields ?? []);
@@ -224,7 +213,6 @@ export function StatLineFields({
           </div>
         </div>
       )}
-      <FieldGroup title="Transition" fields={TRANSITION_FIELDS} defaults={defaults} visible={isSkater} showNotTracked={showNotTracked} untrackedFields={untrackedSet} />
       <FieldGroup title="Offense" fields={OFFENSE_FIELDS} defaults={defaults} visible={isSkater} showNotTracked={showNotTracked} untrackedFields={untrackedSet} />
       <FieldGroup title="Defense" fields={DEFENSE_FIELDS} defaults={defaults} visible={isSkater} showNotTracked={showNotTracked} untrackedFields={untrackedSet} />
       <FieldGroup title="Faceoffs" fields={FACEOFF_FIELDS} defaults={defaults} visible={!!isForward} showNotTracked={showNotTracked} untrackedFields={untrackedSet} />

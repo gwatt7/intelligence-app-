@@ -76,22 +76,6 @@ export function formatPct(value: number | null, digits = 1): string {
   return `${value.toFixed(digits)}%`;
 }
 
-export function unsuccessfulZoneEntries(s: RawStatLine): number {
-  return s.zoneEntries - s.successfulZoneEntries;
-}
-
-export function unsuccessfulZoneExits(s: RawStatLine): number {
-  return s.zoneExits - s.successfulZoneExits;
-}
-
-export function zoneEntryPct(s: RawStatLine): number | null {
-  return pct(s.successfulZoneEntries, s.zoneEntries);
-}
-
-export function zoneExitPct(s: RawStatLine): number | null {
-  return pct(s.successfulZoneExits, s.zoneExits);
-}
-
 export function points(s: RawStatLine): number {
   return s.goals + s.assists;
 }
@@ -145,16 +129,9 @@ export const RAW_STAT_KEYS = Object.keys(EMPTY_STAT_LINE) as (keyof RawStatLine)
  * with no actual input anywhere in the app).
  */
 export const NOT_TRACKED_TOGGLE_FIELDS: (keyof RawStatLine)[] = [
-  "zoneEntries",
-  "successfulZoneEntries",
-  "zoneExits",
-  "successfulZoneExits",
   "shots",
   "shotAttempts",
-  "disruptions",
-  "hits",
   "blocks",
-  "giveaways",
   "faceoffsWon",
   "faceoffsLost",
   "shotsAgainst",
@@ -216,12 +193,6 @@ export function trackedRatio(lines: readonly UntrackedAwareLine[], numKeys: (key
   return pct(num, den);
 }
 
-export function trackedZoneEntryPct(lines: readonly UntrackedAwareLine[]): number | null {
-  return trackedRatio(lines, ["successfulZoneEntries"], ["zoneEntries"]);
-}
-export function trackedZoneExitPct(lines: readonly UntrackedAwareLine[]): number | null {
-  return trackedRatio(lines, ["successfulZoneExits"], ["zoneExits"]);
-}
 export function trackedFaceoffPct(lines: readonly UntrackedAwareLine[]): number | null {
   return trackedRatio(lines, ["faceoffsWon"], ["faceoffsWon", "faceoffsLost"]);
 }
@@ -234,11 +205,7 @@ export function trackedWinPct(lines: readonly UntrackedAwareLine[]): number | nu
 
 /** A composite's dependency fields, for both its value and its tracked-game count below — kept in one place so the two can never drift apart. */
 const DERIVED_STAT_DEPS: Record<string, (keyof RawStatLine)[]> = {
-  unsuccessfulZoneEntries: ["zoneEntries", "successfulZoneEntries"],
-  unsuccessfulZoneExits: ["zoneExits", "successfulZoneExits"],
   totalFaceoffs: ["faceoffsWon", "faceoffsLost"],
-  zoneEntryPct: ["zoneEntries", "successfulZoneEntries"],
-  zoneExitPct: ["zoneExits", "successfulZoneExits"],
   faceoffPct: ["faceoffsWon", "faceoffsLost"],
   savePct: ["saves", "shotsAgainst"],
   winPct: ["wins", "losses"],
@@ -248,18 +215,12 @@ const DERIVED_STAT_DEPS: Record<string, (keyof RawStatLine)[]> = {
 /** getStatValue, but excluding any line where a field the key depends on was flagged "Did Not Track" — for raw keys that means excluding lines where that one field is flagged. Returns null when nothing qualifies, same "not recorded" meaning as getStatValue, so callers render it as NT/—. */
 export function getTrackedStatValue(lines: readonly UntrackedAwareLine[], key: string): number | null {
   switch (key) {
-    case "zoneEntryPct":
-      return trackedZoneEntryPct(lines);
-    case "zoneExitPct":
-      return trackedZoneExitPct(lines);
     case "faceoffPct":
       return trackedFaceoffPct(lines);
     case "savePct":
       return trackedSavePct(lines);
     case "winPct":
       return trackedWinPct(lines);
-    case "unsuccessfulZoneEntries":
-    case "unsuccessfulZoneExits":
     case "totalFaceoffs":
     case "points": {
       const depKeys = DERIVED_STAT_DEPS[key];
@@ -336,16 +297,12 @@ export function pctChange(current: number, previous: number): StatProgression {
   return { type: pct > 0 ? "increase" : pct < 0 ? "decrease" : "none", pct, current, previous };
 }
 
-/** Counting stats worth surfacing as a Top Performer's "top contributions" — deliberately excludes already-derived percentages/ratios and stats where a numeric increase isn't a good thing (e.g. giveaways, goals against). */
+/** Counting stats worth surfacing as a Top Performer's "top contributions" — deliberately excludes already-derived percentages/ratios and stats where a numeric increase isn't a good thing (e.g. goals against). */
 const CONTRIBUTION_STAT_KEYS: { key: keyof RawStatLine; label: string }[] = [
   { key: "goals", label: "Goals" },
   { key: "assists", label: "Assists" },
   { key: "shots", label: "Shots" },
   { key: "shotAttempts", label: "Shot Attempts" },
-  { key: "successfulZoneEntries", label: "Successful Zone Entries" },
-  { key: "successfulZoneExits", label: "Successful Zone Exits" },
-  { key: "disruptions", label: "Disruptions" },
-  { key: "hits", label: "Hits" },
   { key: "blocks", label: "Blocks" },
   { key: "saves", label: "Saves" },
   { key: "faceoffsWon", label: "Faceoffs Won" },
@@ -385,16 +342,6 @@ export function topStatContributions(
 }
 
 export const derivedCategories = {
-  transition: [
-    { key: "zoneEntries", label: "Zone Entries" },
-    { key: "successfulZoneEntries", label: "Successful Zone Entries" },
-    { key: "unsuccessfulZoneEntries", label: "Unsuccessful Zone Entries", derived: true },
-    { key: "zoneEntryPct", label: "Zone Entry %", derived: true, isPct: true },
-    { key: "zoneExits", label: "Zone Exits" },
-    { key: "successfulZoneExits", label: "Successful Zone Exits" },
-    { key: "unsuccessfulZoneExits", label: "Unsuccessful Zone Exits", derived: true },
-    { key: "zoneExitPct", label: "Zone Exit %", derived: true, isPct: true },
-  ],
   offense: [
     { key: "goals", label: "Goals" },
     { key: "assists", label: "Assists" },
@@ -403,10 +350,7 @@ export const derivedCategories = {
     { key: "shotAttempts", label: "Shot Attempts" },
   ],
   defense: [
-    { key: "disruptions", label: "Disruptions" },
-    { key: "hits", label: "Hits" },
     { key: "blocks", label: "Blocks" },
-    { key: "giveaways", label: "Giveaways" },
   ],
   // Forwards only — callers gate rendering on player.position === "FORWARD"
   // (see app/players/[id]/page.tsx); the category itself has no position
@@ -432,14 +376,6 @@ export const derivedCategories = {
 /** Get a computed value (raw or derived) off a stat line, by key, for generic table/chart rendering. */
 export function getStatValue(s: RawStatLine, key: string): number | null {
   switch (key) {
-    case "unsuccessfulZoneEntries":
-      return unsuccessfulZoneEntries(s);
-    case "unsuccessfulZoneExits":
-      return unsuccessfulZoneExits(s);
-    case "zoneEntryPct":
-      return zoneEntryPct(s);
-    case "zoneExitPct":
-      return zoneExitPct(s);
     case "points":
       return points(s);
     case "savePct":

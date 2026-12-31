@@ -4,7 +4,7 @@ import { useActionState, useState } from "react";
 import { StatLineFields } from "@/components/forms/StatLineFields";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
-import { zoneEntryPct, zoneExitPct, savePct, formatPct, formatPlusMinus, type RawStatLine } from "@/lib/stats";
+import { points, savePct, formatPct, formatPlusMinus, type RawStatLine } from "@/lib/stats";
 import { formatIceTime } from "@/lib/situation-stats";
 import type { ActionResult } from "@/lib/actions/team";
 import { SituationStatForm } from "@/components/stats/SituationStatForm";
@@ -125,8 +125,8 @@ function PlayerRow({
                   </>
                 ) : (
                   <>
-                    <span>Entry {formatPct(zoneEntryPct(stat!))}</span>
-                    <span>Exit {formatPct(zoneExitPct(stat!))}</span>
+                    <span>Points {points(stat!)}</span>
+                    <span>Shots {stat!.shots}</span>
                   </>
                 )}
                 {!!situational && !!stat!.timeOnIceSeconds && <span>TOI {formatIceTime(stat!.timeOnIceSeconds)}</span>}

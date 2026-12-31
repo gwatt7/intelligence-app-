@@ -183,9 +183,6 @@ export default async function AnalyticsPage({
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
           <RankingCard title="Top Performance Index" players={rankings.topPerformanceIndex} digits={1} />
           <RankingCard title="Most Improved" players={rankings.mostImproved} unit="%" digits={1} />
-          <RankingCard title="Best Zone Entry %" players={rankings.bestZoneEntryPct} unit="%" digits={1} />
-          <RankingCard title="Best Zone Exit %" players={rankings.bestZoneExitPct} unit="%" digits={1} />
-          <RankingCard title="Lowest Giveaways" players={rankings.lowestGiveaways} />
           <RankingCard title="Most Shot Attempts" players={rankings.mostShotAttempts} />
           <RankingCard title="Best Plus/Minus" players={rankings.bestPlusMinus} signed />
         </div>

@@ -12,7 +12,7 @@ import { PlusMinusCard } from "@/components/players/PlusMinusCard";
 import { getPlayerAvailabilitySummary } from "@/lib/player-availability";
 import { AvailabilityCard } from "@/components/players/AvailabilityCard";
 import { getPlayerMiniGameEntries, miniGameStatProgression, miniGameWeeklyTrend } from "@/lib/mini-game-analytics";
-import { sumStatLines, sumTrackedStatLines, zoneEntryPct, zoneExitPct, points, winPct, formatPct } from "@/lib/stats";
+import { sumStatLines, sumTrackedStatLines, points, winPct, formatPct } from "@/lib/stats";
 import { derivedCategories } from "@/lib/stats";
 import { TrendBadge } from "@/components/ui/Badge";
 import { StatCategoryCard } from "@/components/stats/StatCategoryCard";
@@ -20,7 +20,6 @@ import { PerformanceIndexCard } from "@/components/stats/PerformanceIndexCard";
 import { MiniGameProgressionCard } from "@/components/mini-games/MiniGameProgressionCard";
 import { PlayerMiniGameStatForm } from "@/components/forms/PlayerMiniGameStatForm";
 import { PlayerProfileHero } from "@/components/players/PlayerProfileHero";
-import { TrendChart, type TrendPoint } from "@/components/charts/TrendChart";
 import { Card, CardTitle } from "@/components/ui/Card";
 import { HistoricalSeasonStatsCard } from "@/components/stats/HistoricalSeasonStatsCard";
 import { format } from "date-fns";
@@ -40,8 +39,6 @@ const MINI_GAME_OFFENSE_ITEMS = [
 ] as const;
 
 const MINI_GAME_DEFENSE_ITEMS = [
-  { key: "giveaways", label: "Giveaways" },
-  { key: "hits", label: "Hits" },
   { key: "blocks", label: "Blocks" },
 ] as const;
 
@@ -86,8 +83,6 @@ export default async function PlayerProfilePage({
   const index = performanceIndexForEntries(entries, player.position);
   const trend = recentTrendForEntries(entries, player.position);
 
-  const entryPctSeries: TrendPoint[] = entries.map((e) => ({ label: e.label, value: zoneEntryPct(e.stat) }));
-  const exitPctSeries: TrendPoint[] = entries.map((e) => ({ label: e.label, value: zoneExitPct(e.stat) }));
 
   // --- Mini Game stats (MiniGamePlayerStat only — see lib/mini-game-analytics.ts) ---
   const miniGameEntries = await getPlayerMiniGameEntries(id);
@@ -212,23 +207,11 @@ export default async function PlayerProfilePage({
                     <StatCategoryCard title="Goaltending" items={derivedCategories.goaltending} stat={totals} entries={entries} />
                   ) : (
                     <>
-                      <StatCategoryCard title="Transition" items={derivedCategories.transition} stat={totals} entries={entries} />
                       <StatCategoryCard title="Offense" items={derivedCategories.offense} stat={totals} entries={entries} />
                       <StatCategoryCard title="Defense" items={derivedCategories.defense} stat={totals} entries={entries} />
                       {player.position === "FORWARD" && (
                         <StatCategoryCard title="Faceoffs" items={derivedCategories.faceoffs} stat={totals} entries={entries} />
                       )}
-
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <Card>
-                          <CardTitle>Zone Entry % Over Time</CardTitle>
-                          <TrendChart data={entryPctSeries} unit="%" />
-                        </Card>
-                        <Card>
-                          <CardTitle>Zone Exit % Over Time</CardTitle>
-                          <TrendChart data={exitPctSeries} unit="%" color="#f3f3ee" />
-                        </Card>
-                      </div>
                     </>
                   )}
                 </>

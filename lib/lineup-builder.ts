@@ -4,7 +4,7 @@
 // Pure functions only (no database access); lib/lineup-builder-server.ts
 // loads the data. The approach:
 //   1. Rate every skater 0–100 in a few areas (scoring, playmaking, defense,
-//      physical, transition, faceoffs) from per-game rates, ranked against
+//      physical, faceoffs) from per-game rates, ranked against
 //      teammates in the same group (forwards vs defense). This season's
 //      games count most, recent games a little more; last season's report
 //      card fills in early on and fades out as games are logged.
@@ -34,9 +34,6 @@ export interface LastSeasonLine {
   goals: number | null;
   assists: number | null;
   shots: number | null;
-  takeaways: number | null;
-  giveaways: number | null;
-  hits: number | null;
   blocks: number | null;
   plusMinus: number | null;
   faceoffWinPct: number | null;
@@ -92,7 +89,6 @@ export interface PlayerRatings {
   playmaking: number;
   defense: number;
   physical: number;
-  transition: number;
   faceoff: number | null;
   overall: number;
 }
@@ -206,13 +202,8 @@ interface RawMetrics {
   goals: number | null;
   assists: number | null;
   shots: number | null;
-  takeaways: number | null;
-  giveaways: number | null;
-  hits: number | null;
   blocks: number | null;
   plusMinus: number | null;
-  entryPct: number | null;
-  exitPct: number | null;
   faceoffPct: number | null;
   evidence: number; // weighted games of data
   usedLastSeason: boolean;
@@ -239,13 +230,8 @@ function rawMetrics(p: LineupPlayerInput): RawMetrics {
     assists: gp ? p.seasonAssists / gp : null,
     plusMinus: gp ? p.seasonPlusMinus / gp : null,
     shots: gp ? weightedRate(games, w, ["shots"]).rate : null,
-    takeaways: gp ? weightedRate(games, w, ["takeaways", "disruptions"]).rate : null,
-    giveaways: gp ? weightedRate(games, w, ["giveaways"]).rate : null,
-    hits: gp ? weightedRate(games, w, ["hits"]).rate : null,
     blocks: gp ? weightedRate(games, w, ["blocks"]).rate : null,
   };
-  const entry = weightedPct(games, w, ["successfulZoneEntries"], ["zoneEntries"]);
-  const exit = weightedPct(games, w, ["successfulZoneExits"], ["zoneExits"]);
   const fo = weightedPct(games, w, ["faceoffsWon"], ["faceoffsWon", "faceoffsLost"]);
 
   const ls = p.lastSeason;
@@ -257,13 +243,8 @@ function rawMetrics(p: LineupPlayerInput): RawMetrics {
     goals: blend(cur.goals, wsum, per(ls?.goals), lastW),
     assists: blend(cur.assists, wsum, per(ls?.assists), lastW),
     shots: blend(cur.shots, wsum, per(ls?.shots), lastW),
-    takeaways: blend(cur.takeaways, wsum, per(ls?.takeaways), lastW),
-    giveaways: blend(cur.giveaways, wsum, per(ls?.giveaways), lastW),
-    hits: blend(cur.hits, wsum, per(ls?.hits), lastW),
     blocks: blend(cur.blocks, wsum, per(ls?.blocks), lastW),
     plusMinus: blend(cur.plusMinus, wsum, per(ls?.plusMinus), lastW),
-    entryPct: entry.attempts >= 3 ? entry.pct : null,
-    exitPct: exit.attempts >= 3 ? exit.pct : null,
     faceoffPct:
       fo.attempts >= 10
         ? blend(fo.pct, fo.attempts, ls?.faceoffWinPct ?? null, lgp > 0 ? 20 : 0)
@@ -368,32 +349,26 @@ export function ratePlayers(input: LineupInput): RatedPlayer[] {
       const shots = p.games.reduce((a, g) => a + g.stat.shotsAgainst, 0);
       savePct = shots ? (saves / shots) * 100 : null;
       const overall = savePct === null ? 50 : Math.max(0, Math.min(100, 50 + (savePct - 88) * 5));
-      ratings = { scoring: 0, playmaking: 0, defense: 0, physical: 0, transition: 0, faceoff: null, overall: shrink(overall, p.games.length) };
+      ratings = { scoring: 0, playmaking: 0, defense: 0, physical: 0, faceoff: null, overall: shrink(overall, p.games.length) };
     } else {
       const g = group;
       const pc = (key: keyof RawMetrics, hib = true) => percentile(m[key] as number | null, pool(g, key), hib);
       const goals = pc("goals");
       const assists = pc("assists");
       const shots = pc("shots");
-      const takeaways = pc("takeaways");
-      const giveaways = pc("giveaways", false);
-      const hits = pc("hits");
       const blocks = pc("blocks");
       const plusMinus = pc("plusMinus");
-      const entry = pc("entryPct");
-      const exit = pc("exitPct");
 
       const scoring = 0.6 * goals + 0.4 * shots;
-      const playmaking = g === "F" ? 0.7 * assists + 0.3 * entry : 0.5 * assists + 0.5 * exit;
-      const defense = 0.35 * takeaways + 0.25 * blocks + 0.25 * giveaways + 0.15 * plusMinus;
-      const physical = 0.7 * hits + 0.3 * blocks;
-      const transition = g === "F" ? 0.7 * entry + 0.3 * exit : 0.3 * entry + 0.7 * exit;
+      const playmaking = assists;
+      const defense = 0.65 * blocks + 0.35 * plusMinus;
+      const physical = blocks;
       const faceoff = m.faceoffPct === null ? null : Math.max(0, Math.min(100, 50 + (m.faceoffPct - 50) * 2.5));
 
       const overallRaw =
         g === "F"
-          ? 0.3 * scoring + 0.25 * playmaking + 0.2 * defense + 0.1 * physical + 0.15 * transition
-          : 0.15 * scoring + 0.2 * playmaking + 0.35 * defense + 0.15 * physical + 0.15 * transition;
+          ? 0.35 * scoring + 0.3 * playmaking + 0.23 * defense + 0.12 * physical
+          : 0.18 * scoring + 0.23 * playmaking + 0.41 * defense + 0.18 * physical;
 
       const s = (v: number) => shrink(v, m.evidence);
       ratings = {
@@ -401,7 +376,6 @@ export function ratePlayers(input: LineupInput): RatedPlayer[] {
         playmaking: s(playmaking),
         defense: s(defense),
         physical: s(physical),
-        transition: s(transition),
         faceoff: faceoff === null ? null : s(faceoff),
         overall: s(overallRaw),
       };
@@ -529,8 +503,8 @@ function pairChemistry(ld: RatedPlayer | null, rd: RatedPlayer | null): { bonus:
   const notes: string[] = [];
   let bonus = 0;
   if (!ld || !rd) return { bonus, notes };
-  const [mover, keeper] = ld.ratings.playmaking + ld.ratings.transition >= rd.ratings.playmaking + rd.ratings.transition ? [ld, rd] : [rd, ld];
-  if ((mover.ratings.playmaking + mover.ratings.transition) / 2 >= 55 && keeper.ratings.defense >= 55) {
+  const [mover, keeper] = ld.ratings.playmaking >= rd.ratings.playmaking ? [ld, rd] : [rd, ld];
+  if (mover.ratings.playmaking >= 55 && keeper.ratings.defense >= 55) {
     bonus += 5;
     notes.push(`${lastName(mover)} moves the puck, ${lastName(keeper)} stays home`);
   }

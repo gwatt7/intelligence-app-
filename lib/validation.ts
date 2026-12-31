@@ -39,18 +39,11 @@ const nonNegativeInt = z.coerce.number().int().min(0, "Must be zero or greater")
 
 export const statLineSchema = z
   .object({
-    zoneEntries: nonNegativeInt.default(0),
-    successfulZoneEntries: nonNegativeInt.default(0),
-    zoneExits: nonNegativeInt.default(0),
-    successfulZoneExits: nonNegativeInt.default(0),
     goals: nonNegativeInt.default(0),
     assists: nonNegativeInt.default(0),
     shots: nonNegativeInt.default(0),
     shotAttempts: nonNegativeInt.default(0),
-    disruptions: nonNegativeInt.default(0),
-    hits: nonNegativeInt.default(0),
     blocks: nonNegativeInt.default(0),
-    giveaways: nonNegativeInt.default(0),
     faceoffsWon: nonNegativeInt.default(0),
     faceoffsLost: nonNegativeInt.default(0),
     shotsAgainst: nonNegativeInt.default(0),
@@ -59,14 +52,6 @@ export const statLineSchema = z
     kills: nonNegativeInt.default(0),
     wins: nonNegativeInt.default(0),
     losses: nonNegativeInt.default(0),
-  })
-  .refine((s) => s.successfulZoneEntries <= s.zoneEntries, {
-    message: "Successful zone entries can't exceed total zone entries",
-    path: ["successfulZoneEntries"],
-  })
-  .refine((s) => s.successfulZoneExits <= s.zoneExits, {
-    message: "Successful zone exits can't exceed total zone exits",
-    path: ["successfulZoneExits"],
   })
   .refine((s) => s.saves <= s.shotsAgainst, {
     message: "Saves can't exceed shots against",

@@ -158,7 +158,7 @@ export default async function LineupPage({ searchParams }: { searchParams: Promi
           <Card>
             <CardTitle>How it&apos;s built</CardTitle>
             <ul className="space-y-1.5 text-xs text-muted">
-              <li>Players are rated 0–100 against teammates on scoring, playmaking, defense, physical play, transition and faceoffs. Recent games count a little more.</li>
+              <li>Players are rated 0–100 against teammates on scoring, playmaking, defense, physical play and faceoffs. Recent games count a little more.</li>
               <li>Each player goes to their set position, on their natural side where possible.</li>
               <li>Lines pair a shooter with a playmaker and include a defensively responsible player; D pairs mix a puck-mover with a stay-at-home defender.</li>
               <li>Injured or unavailable players, and anyone marked scratched or injured for the next game, are left out. Regulars get priority.</li>
